@@ -38,27 +38,39 @@ The addon knows no shop. Everything that depends on the shop comes from a filter
 
 | Filter | Default | What it does |
 | --- | --- | --- |
-| `tfdpa_zone` | `''` | The shop's zone. It selects the legacy zone meta `_{zone}_pricing_rules` and shows the quantity table on the product page. Without a zone the table stays hidden. |
-| `tfdpa_reseller_roles` | `reseller`, `reseller_no_invoice` | The roles that count as resellers for the margin card. |
-| `tfdpa_show_margin_card` | `false` | Whether the current visitor sees the reseller margin card (second argument: the product). |
-| `tfdpa_product_unavailable` | `false` | Whether a product is not for the current visitor, so its tables stay hidden (second argument: the product ID). |
-| `tfdpa_default_language` | `de` | The language whose product holds the discount settings for all its translations. |
+| `trafficflow_dynamic_pricing_addon_zone` | `''` | The shop's zone. It selects the legacy zone meta `_{zone}_pricing_rules` and shows the quantity table on the product page. Without a zone the table stays hidden. |
+| `trafficflow_dynamic_pricing_addon_reseller_roles` | `reseller`, `reseller_no_invoice` | The roles that count as resellers for the margin card. |
+| `trafficflow_dynamic_pricing_addon_show_margin_card` | `false` | Whether the current visitor sees the reseller margin card (second argument: the product). |
+| `trafficflow_dynamic_pricing_addon_product_unavailable` | `false` | Whether a product is not for the current visitor, so its tables stay hidden (second argument: the product ID). |
+| `trafficflow_dynamic_pricing_addon_default_language` | `de` | The language whose product holds the discount settings for all its translations. |
 
-The addon also answers `tfdpa_product_has_discount` (`$include`, `$product_id`, `$role`, `$zone`): a shop's sale list can ask it whether a product really has a discount for the current visitor.
+The addon also answers `trafficflow_dynamic_pricing_addon_product_has_discount` (`$include`, `$product_id`, `$role`, `$zone`): a shop's sale list can ask it whether a product really has a discount for the current visitor.
 
 kingnature, for example:
 
 ```php
-add_filter( 'tfdpa_zone', 'kn_get_zone' );
-add_filter( 'tfdpa_reseller_roles', 'kn_get_reseller_roles' );
-add_filter( 'tfdpa_show_margin_card', fn () => is_reseller() || is_apotheke() );
-add_filter( 'tfdpa_product_unavailable', fn ( $unavailable, $product_id ) => is_proline_unavailable( $product_id ), 10, 2 );
-add_filter( 'tfdpa_default_language', 'theme_default_language' );
+add_filter( 'trafficflow_dynamic_pricing_addon_zone', 'kn_get_zone' );
+add_filter( 'trafficflow_dynamic_pricing_addon_reseller_roles', 'kn_get_reseller_roles' );
+add_filter( 'trafficflow_dynamic_pricing_addon_show_margin_card', fn () => is_reseller() || is_apotheke() );
+add_filter( 'trafficflow_dynamic_pricing_addon_product_unavailable', fn ( $unavailable, $product_id ) => is_proline_unavailable( $product_id ), 10, 2 );
+add_filter( 'trafficflow_dynamic_pricing_addon_default_language', 'theme_default_language' );
 ```
 
 ## Update from 1.x
 
-Up to 1.2.5 the addon called kingnature's theme functions (`kn_get_zone`, `kn_get_reseller_roles`, `is_reseller`, `is_apotheke`, `is_proline_unavailable`, `theme_default_language`) and listened to kingnature's filter `kn_product_has_discount`. Version 2.0.0 asks the filters above instead. A shop that relied on those functions sets the filters in the same update PR; otherwise the quantity table, the margin card and the sale list filter stop working there.
+Version 2.0.0 knows no shop and uses the plugin's full name for everything other code can see.
+
+| 1.x | 2.0.0 |
+| --- | --- |
+| Called kingnature's `kn_get_zone`, `kn_get_reseller_roles`, `is_reseller`, `is_apotheke`, `is_proline_unavailable`, `theme_default_language` | Asks the filters under «Shop settings» |
+| Listened to kingnature's filter `kn_product_has_discount` | Listens to `trafficflow_dynamic_pricing_addon_product_has_discount` |
+| Removed the kingnature theme hooks `woocommerce_total_product_price` and `show_pricing_rules` | Removes nothing: a shop that prints its own price box removes it itself |
+| Script and style handles `tfdpa-admin-script`, `tfdpa-admin-style`, `tfdpa-frontend-script`, `tfdpa-frontend-style`, `tfdpa-pricing-core` | `trafficflow-dynamic-pricing-addon-admin`, `trafficflow-dynamic-pricing-addon-frontend`, `trafficflow-dynamic-pricing-addon-pricing-core` |
+| JavaScript objects `TfdpaPricing`, `tfdpaL10n`, `tfdpaMarginData`, `tfdpaExistingDiscounts`, `tfdpa_variation_prices` | `TrafficFlowDynamicPricingAddon`, `trafficflowDynamicPricingAddonL10n`, `trafficflowDynamicPricingAddonMarginData`, `trafficflowDynamicPricingAddonExistingDiscounts`, `trafficflowDynamicPricingAddonVariationPrices` |
+| Global `$GLOBALS['tfdpa_pricing_context']` | `$GLOBALS['trafficflow_dynamic_pricing_addon_pricing_context']` |
+| Daily cron event `tfdpa_purge_price_caches_daily` | `trafficflow_dynamic_pricing_addon_purge_price_caches`; the old event is cleared on the first request |
+
+A shop that relied on the old functions, hooks or names changes them in the same update PR. Without the filters, the quantity table, the margin card and the sale list filter stop working there. Class methods and properties still start with `tfdpa_`; they are internal and will be renamed later.
 
 ## Development
 

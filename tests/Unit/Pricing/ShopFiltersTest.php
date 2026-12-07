@@ -27,7 +27,7 @@ afterEach(
 it( 'has no zone until the shop sets one', function () {
 	expect( tfdpa_test_frontend_call( 'tfdpa_get_zone' ) )->toBe( '' );
 
-	$GLOBALS['kn_test_filters'] = array( 'tfdpa_zone' => 'de' );
+	$GLOBALS['kn_test_filters'] = array( 'trafficflow_dynamic_pricing_addon_zone' => 'de' );
 
 	expect( tfdpa_test_frontend_call( 'tfdpa_get_zone' ) )->toBe( 'de' );
 } );
@@ -35,7 +35,7 @@ it( 'has no zone until the shop sets one', function () {
 it( 'uses its own reseller roles until the shop names its list', function () {
 	expect( tfdpa_test_frontend_call( 'tfdpa_get_reseller_roles' ) )->toBe( array( 'reseller', 'reseller_no_invoice' ) );
 
-	$GLOBALS['kn_test_filters'] = array( 'tfdpa_reseller_roles' => array( 'haendler' ) );
+	$GLOBALS['kn_test_filters'] = array( 'trafficflow_dynamic_pricing_addon_reseller_roles' => array( 'haendler' ) );
 
 	expect( tfdpa_test_frontend_call( 'tfdpa_get_reseller_roles' ) )->toBe( array( 'haendler' ) );
 } );
@@ -43,7 +43,7 @@ it( 'uses its own reseller roles until the shop names its list', function () {
 it( 'treats every product as available until the shop says otherwise', function () {
 	expect( tfdpa_test_frontend_call( 'tfdpa_product_unavailable', array( 42 ) ) )->toBeFalse();
 
-	$GLOBALS['kn_test_filters'] = array( 'tfdpa_product_unavailable' => true );
+	$GLOBALS['kn_test_filters'] = array( 'trafficflow_dynamic_pricing_addon_product_unavailable' => true );
 
 	expect( tfdpa_test_frontend_call( 'tfdpa_product_unavailable', array( 42 ) ) )->toBeTrue();
 } );

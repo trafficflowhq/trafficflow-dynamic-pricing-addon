@@ -5,26 +5,17 @@
     },
     "no-undef": {
       "count": 12
-    },
-    "prettier/prettier": {
-      "count": 6
     }
   },
   "assets/js/frontend.js": {
     "camelcase": {
-      "count": 7
-    },
-    "jsdoc/require-param": {
-      "count": 9
+      "count": 4
     },
     "no-lonely-if": {
       "count": 1
     },
     "no-undef": {
       "count": 17
-    },
-    "prettier/prettier": {
-      "count": 12
     }
   },
   "assets/js/pricing-core.js": {
@@ -48,11 +39,6 @@
     },
     "prettier/prettier": {
       "count": 5
-    }
-  },
-  "tests/js/pricing-core.test.js": {
-    "prettier/prettier": {
-      "count": 27
     }
   },
   "tests/js/savings-display.test.js": {

@@ -41,14 +41,6 @@ add_action(
 	}
 );
 
-// Remove the price hook from the child theme.
-add_action( 'after_setup_theme', 'tfdpa_remove_child_theme_price_hook', 20 );
-function tfdpa_remove_child_theme_price_hook() {
-	remove_action( 'woocommerce_before_add_to_cart_form', 'woocommerce_total_product_price', 10 );
-	remove_action( 'woocommerce_single_product_summary', 'show_pricing_rules', 27 );
-	remove_action( 'blocksy:woocommerce:product-single:add_to_cart:after', 'show_pricing_rules', 27 );
-}
-
 // Include plugin classes.
 require_once __DIR__ . '/includes/class-trafficflow-dynamic-pricing-addon-init.php';
 
