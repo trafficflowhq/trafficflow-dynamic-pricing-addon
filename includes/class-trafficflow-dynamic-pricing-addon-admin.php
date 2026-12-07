@@ -365,7 +365,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 		}
 
 		// Load discount meta from base language product so translations display the same values.
-		$base_lang      = function_exists( 'theme_default_language' ) ? theme_default_language() : 'de';
+		$base_lang      = (string) apply_filters( 'tfdpa_default_language', 'de' );
 		$load_from_id   = $this->tfdpa_get_base_lang_post_id( (int) $post->ID, $base_lang );
 		$meta_keys      = get_post_meta( $load_from_id );
 		$role_discounts = array();

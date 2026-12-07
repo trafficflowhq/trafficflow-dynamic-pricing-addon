@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TrafficFlow Dynamic Pricing Addon
  * Description: Enables stores to offer role-based discounts when using the Dynamic Pricing for WooCommerce extension.
- * Version: 1.2.5
+ * Version: 2.0.0
  * Author: TrafficFlow GmbH
  * Author URI: https://trafficflow.ch
  * License: GPL-2.0-or-later
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 define( 'TRAFFICFLOW_DYNAMIC_PRICING_ADDON_FILE', __FILE__ );
 define( 'TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL', plugin_dir_url( __FILE__ ) );
-define( 'TRAFFICFLOW_DYNAMIC_PRICING_ADDON_VERSION', '1.2.5' );
+define( 'TRAFFICFLOW_DYNAMIC_PRICING_ADDON_VERSION', '2.0.0' );
 
 // Declare compatibility with WooCommerce Custom Order Tables.
 add_action(

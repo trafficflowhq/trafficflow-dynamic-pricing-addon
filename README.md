@@ -32,6 +32,34 @@ Add-on for WooCommerce that enables **role-based discounts** when using the [Dyn
 
 Both date pairs use the same semantics and the same date picker: inclusive whole days in the site timezone, `YYYY-MM-DD`, and either bound may be left empty for an open-ended window. Leaving both empty means no date restriction. An end date earlier than the start date is discarded on save, since such a window could never match.
 
+## Shop settings
+
+The addon knows no shop. Everything that depends on the shop comes from a filter, usually set in the theme. Without the filter the default applies.
+
+| Filter | Default | What it does |
+| --- | --- | --- |
+| `tfdpa_zone` | `''` | The shop's zone. It selects the legacy zone meta `_{zone}_pricing_rules` and shows the quantity table on the product page. Without a zone the table stays hidden. |
+| `tfdpa_reseller_roles` | `reseller`, `reseller_no_invoice` | The roles that count as resellers for the margin card. |
+| `tfdpa_show_margin_card` | `false` | Whether the current visitor sees the reseller margin card (second argument: the product). |
+| `tfdpa_product_unavailable` | `false` | Whether a product is not for the current visitor, so its tables stay hidden (second argument: the product ID). |
+| `tfdpa_default_language` | `de` | The language whose product holds the discount settings for all its translations. |
+
+The addon also answers `tfdpa_product_has_discount` (`$include`, `$product_id`, `$role`, `$zone`): a shop's sale list can ask it whether a product really has a discount for the current visitor.
+
+kingnature, for example:
+
+```php
+add_filter( 'tfdpa_zone', 'kn_get_zone' );
+add_filter( 'tfdpa_reseller_roles', 'kn_get_reseller_roles' );
+add_filter( 'tfdpa_show_margin_card', fn () => is_reseller() || is_apotheke() );
+add_filter( 'tfdpa_product_unavailable', fn ( $unavailable, $product_id ) => is_proline_unavailable( $product_id ), 10, 2 );
+add_filter( 'tfdpa_default_language', 'theme_default_language' );
+```
+
+## Update from 1.x
+
+Up to 1.2.5 the addon called kingnature's theme functions (`kn_get_zone`, `kn_get_reseller_roles`, `is_reseller`, `is_apotheke`, `is_proline_unavailable`, `theme_default_language`) and listened to kingnature's filter `kn_product_has_discount`. Version 2.0.0 asks the filters above instead. A shop that relied on those functions sets the filters in the same update PR; otherwise the quantity table, the margin card and the sale list filter stop working there.
+
 ## Development
 
 Lint rules, tests and the release come from the [Dev Toolbox](https://github.com/trafficflowhq/trafficflow-dev-toolbox) at `v2.0.0`.
@@ -56,11 +84,11 @@ The code came from the kingnature repo with version 1.2.5. Its lint findings fro
 2. After the merge, tag the merge commit with the same version:
 
     ```bash
-    git tag v1.2.6
+    git tag v2.0.1
     ```
 
     ```bash
-    git push origin v1.2.6
+    git push origin v2.0.1
     ```
 
 3. The release workflow builds `trafficflow-dynamic-pricing-addon.zip` and attaches it to the GitHub release. Each shop takes it in its own update PR. Never change the plugin inside a shop repo.
