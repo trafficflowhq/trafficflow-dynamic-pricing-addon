@@ -1,17 +1,20 @@
 jQuery( document ).ready( function ( $ ) {
 	/**
 	 * Normalizes a string for variation name matching.
-	 * Pure logic lives in pricing-core.js (TfdpaPricing).
+	 * Pure logic lives in pricing-core.js (TrafficFlowDynamicPricingAddon).
+	 * @param {string} str String to normalize.
 	 */
 	function normalizeChars( str ) {
-		return TfdpaPricing.normalizeChars( str );
+		return TrafficFlowDynamicPricingAddon.normalizeChars( str );
 	}
 
 	/**
 	 * Main single-product cart form (Blocksy / locale layouts vary: some omit #main-container).
 	 */
 	function getMainProductCartForm() {
-		const $specific = $( '#main-container #main article .product form.cart' ).first();
+		const $specific = $(
+			'#main-container #main article .product form.cart'
+		).first();
 		if ( $specific.length ) {
 			return $specific;
 		}
@@ -26,8 +29,10 @@ jQuery( document ).ready( function ( $ ) {
 		const $mainProductForm = getMainProductCartForm();
 		const $variationSelect = $mainProductForm.find( '.variations select' );
 		const selectedVariationName = $variationSelect.first().val();
-		const $productElement = $mainProductForm.closest('.product');
-		const hasVariableClass = $productElement.hasClass( 'product-type-variable' );
+		const $productElement = $mainProductForm.closest( '.product' );
+		const hasVariableClass = $productElement.hasClass(
+			'product-type-variable'
+		);
 
 		return (
 			hasVariableClass &&
@@ -50,13 +55,14 @@ jQuery( document ).ready( function ( $ ) {
 	/**
 	 * Retrieves the pricing rules for a specific variation by its name.
 	 * Uses the existing pricingRules object from blocksy-child theme.
+	 * @param {string} variationName Variation name.
 	 */
 	function getPricingRulesForVariation( variationName ) {
 		if ( typeof pricingRules === 'undefined' ) {
 			return null;
 		}
 
-		return TfdpaPricing.getPricingRulesForVariation(
+		return TrafficFlowDynamicPricingAddon.getPricingRulesForVariation(
 			variationName,
 			pricingRules
 		);
@@ -64,21 +70,22 @@ jQuery( document ).ready( function ( $ ) {
 
 	/**
 	 * Calculate TrafficFlow discounted price based on discount data.
-	 * Pure logic lives in pricing-core.js (TfdpaPricing).
+	 * Pure logic lives in pricing-core.js (TrafficFlowDynamicPricingAddon).
+	 * @param {number} basePrice    Base price.
+	 * @param {string} variationKey Variation key.
 	 */
 	function calculateTrafficFlowPrice( basePrice, variationKey ) {
 		const discountData =
 			typeof trafficflow_discount_data !== 'undefined'
 				? trafficflow_discount_data
 				: null;
-		const rules =
-			typeof pricingRules !== 'undefined' ? pricingRules : null;
+		const rules = typeof pricingRules !== 'undefined' ? pricingRules : null;
 		const qtyInput = document.querySelector( 'input.qty' );
 		const qty = qtyInput
 			? Math.max( 1, parseInt( qtyInput.value, 10 ) || 1 )
 			: 1;
 
-		return TfdpaPricing.calculateTrafficFlowPrice(
+		return TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
 			basePrice,
 			variationKey,
 			discountData,
@@ -89,7 +96,9 @@ jQuery( document ).ready( function ( $ ) {
 
 	/**
 	 * Calculate savings display text for TrafficFlow discounts.
-	 * Pure logic lives in pricing-core.js (TfdpaPricing).
+	 * Pure logic lives in pricing-core.js (TrafficFlowDynamicPricingAddon).
+	 * @param {number} basePrice        Base price.
+	 * @param {number} trafficflowPrice Discounted price.
 	 */
 	function calculateSavingsDisplay( basePrice, trafficflowPrice ) {
 		const discountData =
@@ -97,12 +106,14 @@ jQuery( document ).ready( function ( $ ) {
 				? trafficflow_discount_data
 				: null;
 		const l10n =
-			typeof tfdpaL10n !== 'undefined' ? tfdpaL10n : { save: 'Save' };
+			typeof trafficflowDynamicPricingAddonL10n !== 'undefined'
+				? trafficflowDynamicPricingAddonL10n
+				: { save: 'Save' };
 		const currencySymbol = $( '.woocommerce-Price-currencySymbol' )
 			.first()
 			.text();
 
-		return TfdpaPricing.calculateSavingsDisplay(
+		return TrafficFlowDynamicPricingAddon.calculateSavingsDisplay(
 			basePrice,
 			trafficflowPrice,
 			discountData,
@@ -113,16 +124,20 @@ jQuery( document ).ready( function ( $ ) {
 
 	/**
 	 * Updates the price display for a selected variation
+	 * @param {number|string} variationId Variation ID.
 	 */
 	function updateVariationPriceDisplay( variationId ) {
-		if ( typeof tfdpa_variation_prices === 'undefined' ) {
+		if (
+			typeof trafficflowDynamicPricingAddonVariationPrices === 'undefined'
+		) {
 			return;
 		}
-		if ( ! tfdpa_variation_prices[ variationId ] ) {
+		if ( ! trafficflowDynamicPricingAddonVariationPrices[ variationId ] ) {
 			return;
 		}
 
-		const variationData = tfdpa_variation_prices[ variationId ];
+		const variationData =
+			trafficflowDynamicPricingAddonVariationPrices[ variationId ];
 		const $container = $( '#product_total_price' );
 		const $priceSpan = $container.find( '.trafficflow-price' );
 		const $originalSpan = $container.find( '.trafficflow-original' );
@@ -157,17 +172,18 @@ jQuery( document ).ready( function ( $ ) {
 
 	/**
 	 * Retrieves the reseller margin tier data for a specific variation by its name.
+	 * @param {string} variationName Variation name.
 	 */
 	function getMarginDataForVariation( variationName ) {
 		if (
-			typeof tfdpaMarginData === 'undefined' ||
-			typeof TfdpaPricing === 'undefined'
+			typeof trafficflowDynamicPricingAddonMarginData === 'undefined' ||
+			typeof TrafficFlowDynamicPricingAddon === 'undefined'
 		) {
 			return null;
 		}
-		return TfdpaPricing.getPricingRulesForVariation(
+		return TrafficFlowDynamicPricingAddon.getPricingRulesForVariation(
 			variationName,
-			tfdpaMarginData
+			trafficflowDynamicPricingAddonMarginData
 		);
 	}
 
@@ -178,8 +194,8 @@ jQuery( document ).ready( function ( $ ) {
 	 */
 	function updateResellerMarginCard() {
 		if (
-			typeof tfdpaMarginData === 'undefined' ||
-			typeof TfdpaPricing === 'undefined'
+			typeof trafficflowDynamicPricingAddonMarginData === 'undefined' ||
+			typeof TrafficFlowDynamicPricingAddon === 'undefined'
 		) {
 			return;
 		}
@@ -199,8 +215,9 @@ jQuery( document ).ready( function ( $ ) {
 				$( '.kn-reseller-margin[data-variation-name]' ).each(
 					function () {
 						if (
-							normalizeChars( $( this ).attr( 'data-variation-name' ) ) ===
-							normalizeChars( variationName )
+							normalizeChars(
+								$( this ).attr( 'data-variation-name' )
+							) === normalizeChars( variationName )
 						) {
 							$card = $( this );
 							return false;
@@ -209,15 +226,17 @@ jQuery( document ).ready( function ( $ ) {
 				);
 			}
 		} else {
-			marginData = tfdpaMarginData.simple;
-			$card = $( '.kn-reseller-margin:not([data-variation-name])' ).first();
+			marginData = trafficflowDynamicPricingAddonMarginData.simple;
+			$card = $(
+				'.kn-reseller-margin:not([data-variation-name])'
+			).first();
 		}
 
 		if ( ! marginData || ! $card || ! $card.length ) {
 			return;
 		}
 
-		const computed = TfdpaPricing.computeMarginDisplay(
+		const computed = TrafficFlowDynamicPricingAddon.computeMarginDisplay(
 			marginData.reseller_tiers,
 			marginData.endcustomer_tiers
 		);
@@ -225,12 +244,16 @@ jQuery( document ).ready( function ( $ ) {
 			return;
 		}
 
-		const l10n = typeof tfdpaL10n !== 'undefined' ? tfdpaL10n : {};
+		const l10n =
+			typeof trafficflowDynamicPricingAddonL10n !== 'undefined'
+				? trafficflowDynamicPricingAddonL10n
+				: {};
 		const marginFormat = l10n.marginFormat || 'bis zu %s%%';
 		const $uvpValue = $card.find( '.kn-reseller-margin__uvp-value' );
 		const currencySymbol =
-			$uvpValue.find( '.woocommerce-Price-currencySymbol' ).prop( 'outerHTML' ) ||
-			'CHF';
+			$uvpValue
+				.find( '.woocommerce-Price-currencySymbol' )
+				.prop( 'outerHTML' ) || 'CHF';
 
 		$uvpValue.html(
 			`<span class="woocommerce-Price-amount amount">${ currencySymbol }&nbsp;${ computed.uvp.toFixed(
@@ -239,13 +262,18 @@ jQuery( document ).ready( function ( $ ) {
 		);
 		$card
 			.find( '.kn-reseller-margin__margin-value' )
-			.text( marginFormat.replace( '%s', computed.maxMarginPct ).replace( '%%', '%' ) );
+			.text(
+				marginFormat
+					.replace( '%s', computed.maxMarginPct )
+					.replace( '%%', '%' )
+			);
 	}
 
 	/**
 	 * The main function that updates the displayed price based on the
 	 * selected quantity and variation. This is a direct adaptation of
 	 * the logic from the blocksy-child theme.
+	 * @param {number} qty Quantity.
 	 */
 	function updatePriceBasedOnQuantity( qty ) {
 		// Check if pricingRules is available before proceeding
@@ -407,8 +435,9 @@ jQuery( document ).ready( function ( $ ) {
 
 			$( toggleSelector + '[data-variation-name]' ).each( function () {
 				if (
-					normalizeChars( $( this ).attr( 'data-variation-name' ) ) ===
-					normalizeChars( selectedVariationName )
+					normalizeChars(
+						$( this ).attr( 'data-variation-name' )
+					) === normalizeChars( selectedVariationName )
 				) {
 					$( this ).show();
 				}
@@ -416,9 +445,7 @@ jQuery( document ).ready( function ( $ ) {
 		} else {
 			// For simple products, show the default (non-variation) elements.
 			$( toggleSelector ).hide();
-			$( toggleSelector )
-				.filter( ':not([data-variation-name])' )
-				.show();
+			$( toggleSelector ).filter( ':not([data-variation-name])' ).show();
 		}
 	}
 
@@ -438,7 +465,7 @@ jQuery( document ).ready( function ( $ ) {
 	initVariableProductPricing();
 
 	// Sync the reseller margin card to the initial quantity on load.
-	if ( typeof tfdpaMarginData !== 'undefined' ) {
+	if ( typeof trafficflowDynamicPricingAddonMarginData !== 'undefined' ) {
 		onQuantityChange();
 	}
 } );

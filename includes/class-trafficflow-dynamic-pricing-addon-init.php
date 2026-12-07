@@ -25,7 +25,15 @@ class TrafficFlow_Dynamic_Pricing_Addon_Init {
 	 * @since 1.1.1
 	 * @var string
 	 */
-	public const TFDPA_PURGE_CRON_HOOK = 'tfdpa_purge_price_caches_daily';
+	public const TFDPA_PURGE_CRON_HOOK = 'trafficflow_dynamic_pricing_addon_purge_price_caches';
+
+	/**
+	 * Cron hook of versions 1.x, cleared once so its event does not linger without a callback.
+	 *
+	 * @since 2.0.0
+	 * @var string
+	 */
+	public const TFDPA_LEGACY_PURGE_CRON_HOOK = 'tfdpa_purge_price_caches_daily';
 
 	/**
 	 * Constructor.
@@ -49,6 +57,10 @@ class TrafficFlow_Dynamic_Pricing_Addon_Init {
 	 * @return void
 	 */
 	public function tfdpa_schedule_price_cache_purge(): void {
+		if ( wp_next_scheduled( self::TFDPA_LEGACY_PURGE_CRON_HOOK ) ) {
+			wp_clear_scheduled_hook( self::TFDPA_LEGACY_PURGE_CRON_HOOK );
+		}
+
 		if ( wp_next_scheduled( self::TFDPA_PURGE_CRON_HOOK ) ) {
 			return;
 		}

@@ -75,16 +75,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		add_action( 'woocommerce_after_calculate_totals', array( $this, 'tfdpa_set_cart_total' ), 1000 );
 
 		// Filter Aktion/sales product list to only include products with an actual discount.
-		add_filter( 'kn_product_has_discount', array( $this, 'tfdpa_filter_kn_product_has_discount' ), 10, 4 );
-
-		// Remove the total product price hook from the blocksy theme.
-		add_action(
-			'init',
-			function () {
-				remove_action( 'blocksy:woocommerce:product-single:add_to_cart:before', 'woocommerce_total_product_price', 10 );
-			},
-			20
-		);
+		add_filter( 'trafficflow_dynamic_pricing_addon_product_has_discount', array( $this, 'tfdpa_filter_product_has_discount' ), 10, 4 );
 
 		// Adjust pricing table on product page
 		add_action( 'blocksy:woocommerce:product-single:add_to_cart:after', array( $this, 'show_pricing_rules' ), 15 );
@@ -261,7 +252,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		}
 
 		if ( function_exists( 'pll_get_post' ) ) {
-			$base_lang = function_exists( 'theme_default_language' ) ? theme_default_language() : 'de';
+			$base_lang = (string) apply_filters( 'trafficflow_dynamic_pricing_addon_default_language', 'de' );
 			$base_id   = pll_get_post( $post_id, $base_lang );
 
 			return ( $base_id && $base_id > 0 ) ? (int) $base_id : $post_id;
@@ -278,14 +269,14 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	 */
 	public function tfdpa_enqueue_assets(): void {
 		wp_enqueue_style(
-			'tfdpa-frontend-style',
+			'trafficflow-dynamic-pricing-addon-frontend',
 			TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL . 'assets/css/frontend.css',
 			array(),
 			filemtime( TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH . 'assets/css/frontend.css' )
 		);
 
 		wp_enqueue_script(
-			'tfdpa-pricing-core',
+			'trafficflow-dynamic-pricing-addon-pricing-core',
 			TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL . 'assets/js/pricing-core.js',
 			array(),
 			filemtime( TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH . 'assets/js/pricing-core.js' ),
@@ -293,16 +284,16 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		);
 
 		wp_enqueue_script(
-			'tfdpa-frontend-script',
+			'trafficflow-dynamic-pricing-addon-frontend',
 			TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL . 'assets/js/frontend.js',
-			array( 'jquery', 'tfdpa-pricing-core' ),
+			array( 'jquery', 'trafficflow-dynamic-pricing-addon-pricing-core' ),
 			filemtime( TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH . 'assets/js/frontend.js' ),
 			true
 		);
 
 		wp_localize_script(
-			'tfdpa-frontend-script',
-			'tfdpaL10n',
+			'trafficflow-dynamic-pricing-addon-frontend',
+			'trafficflowDynamicPricingAddonL10n',
 			array(
 				'save'         => function_exists( 'pll__' ) ? pll__( 'Save' ) : 'Save',
 				'marginFormat' => function_exists( 'pll__' ) ? pll__( 'bis zu %s%%' ) : 'bis zu %s%%',
@@ -336,7 +327,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 			}
 
 			wp_localize_script(
-				'tfdpa-frontend-script',
+				'trafficflow-dynamic-pricing-addon-frontend',
 				'trafficflow_discount_data',
 				array(
 					'discounts'   => $variation_discounts,
@@ -349,7 +340,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 			$savings_display       = $this->tfdpa_get_savings_display( $product );
 
 			wp_localize_script(
-				'tfdpa-frontend-script',
+				'trafficflow-dynamic-pricing-addon-frontend',
 				'trafficflow_discount_data',
 				array(
 					'discounts'       => $trafficflow_discounts,
@@ -748,8 +739,8 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 
 		// Add the data to the page for JavaScript to access
 		wp_localize_script(
-			'tfdpa-frontend-script',
-			'tfdpa_variation_prices',
+			'trafficflow-dynamic-pricing-addon-frontend',
+			'trafficflowDynamicPricingAddonVariationPrices',
 			$variations_data
 		);
 	}
@@ -866,7 +857,8 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	}
 
 	/**
-	 * Filter for kn_product_has_discount: only include products that actually have a discount for the current user.
+	 * Filter for trafficflow_dynamic_pricing_addon_product_has_discount: only include products that actually have a discount for the current user.
+	 * A shop's sale list asks it with apply_filters( 'trafficflow_dynamic_pricing_addon_product_has_discount', true, $product_id, $role, $zone ).
 	 *
 	 * @since 1.0.0
 	 * @param bool   $default    Default value (true = include).
@@ -875,7 +867,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	 * @param string $zone       Zone code (unused; addon uses current context).
 	 * @return bool True if product has a discount, false to exclude from Aktion filter.
 	 */
-	public function tfdpa_filter_kn_product_has_discount( bool $default, int $product_id, string $role, string $zone ): bool {
+	public function tfdpa_filter_product_has_discount( bool $default, int $product_id, string $role, string $zone ): bool {
 		$product = wc_get_product( $product_id );
 		if ( ! $product ) {
 			return $default;
@@ -1358,18 +1350,37 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	/**
 	 * Get the roles that count as resellers.
 	 *
-	 * Defers to the theme's kn_get_reseller_roles() so the reseller role list has a single
-	 * source of truth, falling back to the plugin-local default when the theme is unavailable.
+	 * A shop with its own reseller role list returns it through the filter trafficflow_dynamic_pricing_addon_reseller_roles,
+	 * so the list has a single source of truth; without it the plugin-local default applies.
 	 *
 	 * @since 1.1.0
 	 * @return string[] The reseller role slugs.
 	 */
 	private function tfdpa_get_reseller_roles(): array {
-		if ( function_exists( 'kn_get_reseller_roles' ) ) {
-			return (array) kn_get_reseller_roles();
-		}
+		return (array) apply_filters( 'trafficflow_dynamic_pricing_addon_reseller_roles', self::TFDPA_RESELLER_ROLES_FALLBACK );
+	}
 
-		return self::TFDPA_RESELLER_ROLES_FALLBACK;
+	/**
+	 * The shop's zone, which selects the legacy zone pricing meta (_{zone}_pricing_rules).
+	 *
+	 * Set by the shop through the filter trafficflow_dynamic_pricing_addon_zone; empty when the shop has no zones.
+	 *
+	 * @since 2.0.0
+	 * @return string Zone code, or '' without zones.
+	 */
+	private function tfdpa_get_zone(): string {
+		return (string) apply_filters( 'trafficflow_dynamic_pricing_addon_zone', '' );
+	}
+
+	/**
+	 * Whether a product is not available to the current visitor, so its pricing tables stay hidden.
+	 *
+	 * @since 2.0.0
+	 * @param int $product_id Product ID.
+	 * @return bool
+	 */
+	private function tfdpa_product_unavailable( int $product_id ): bool {
+		return (bool) apply_filters( 'trafficflow_dynamic_pricing_addon_product_unavailable', false, $product_id );
 	}
 
 	/**
@@ -1626,12 +1637,10 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		if ( ! $product instanceof \WC_Product ) {
 			return;
 		}
-		$is_reseller = function_exists( 'is_reseller' ) && is_reseller();
-		$is_apotheke = function_exists( 'is_apotheke' ) && is_apotheke();
-		if ( ! $is_reseller && ! $is_apotheke ) {
+		if ( ! apply_filters( 'trafficflow_dynamic_pricing_addon_show_margin_card', false, $product ) ) {
 			return;
 		}
-		if ( function_exists( 'is_proline_unavailable' ) && is_proline_unavailable( $product->get_id() ) ) {
+		if ( $this->tfdpa_product_unavailable( $product->get_id() ) ) {
 			return;
 		}
 
@@ -1668,7 +1677,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		}
 
 		echo '<script type="text/javascript">';
-		echo 'var tfdpaMarginData = ' . wp_json_encode( $margin_js ) . ';';
+		echo 'var trafficflowDynamicPricingAddonMarginData = ' . wp_json_encode( $margin_js ) . ';';
 		echo '</script>';
 	}
 
@@ -2354,8 +2363,8 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 		}
 
 		// Fallback: legacy TLD-based meta (_{zone}_pricing_rules).
-		if ( empty( $zone_rules ) && function_exists( 'kn_get_zone' ) ) {
-			$current_zone = kn_get_zone();
+		$current_zone = $this->tfdpa_get_zone();
+		if ( empty( $zone_rules ) && '' !== $current_zone ) {
 			$meta_key     = '_' . $current_zone . '_pricing_rules';
 			$legacy_rules = get_post_meta( $product_id, $meta_key, true );
 			if ( ! empty( $legacy_rules ) ) {
@@ -2726,11 +2735,11 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	 */
 	public function tfdpa_modify_pricing_table_cells( $return, $price ) {
 		// Only apply during pricing table generation
-		if ( ! isset( $GLOBALS['tfdpa_pricing_context'] ) ) {
+		if ( ! isset( $GLOBALS['trafficflow_dynamic_pricing_addon_pricing_context'] ) ) {
 			return $return;
 		}
 
-		$context       = $GLOBALS['tfdpa_pricing_context'];
+		$context       = $GLOBALS['trafficflow_dynamic_pricing_addon_pricing_context'];
 		$discount_data = $this->get_trafficflow_discount_for_set( $context['set_id'], $context['product_id'] );
 
 		if ( ! $discount_data || ! $this->tfdpa_does_user_qualify_for_discount( $this->tfdpa_get_current_user_roles(), $context['set_id'], wc_get_product( $context['product_id'] ) ) ) {
@@ -2750,7 +2759,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	 * Set pricing table context before wc_price() calls.
 	 */
 	public function tfdpa_set_pricing_context( $set_id, $product_id ) {
-		$GLOBALS['tfdpa_pricing_context'] = array(
+		$GLOBALS['trafficflow_dynamic_pricing_addon_pricing_context'] = array(
 			'set_id'     => $set_id,
 			'product_id' => $product_id,
 		);
@@ -2762,18 +2771,18 @@ class TrafficFlow_Dynamic_Pricing_Addon_Frontend {
 	public function show_pricing_rules(): void {
 		global $product;
 
-		// Exit if is_proline_unavailable returns true (you may need to handle this check)
-		if ( function_exists( 'is_proline_unavailable' ) && is_proline_unavailable( $product->get_id() ) ) {
+		if ( $this->tfdpa_product_unavailable( $product->get_id() ) ) {
 			return;
 		}
 
-		if ( ! function_exists( 'kn_get_zone' ) ) {
+		$zone = $this->tfdpa_get_zone();
+		if ( '' === $zone ) {
 			return;
 		}
 
 		$nh_user_id        = get_current_user_id();
 		$user_capabilities = get_user_meta( $nh_user_id, $GLOBALS['wpdb']->prefix . 'capabilities', true );
-		$current_zone      = kn_get_zone() . '_';
+		$current_zone      = $zone . '_';
 
 		$prod_id      = $product->get_id();
 		$product_type = $product->is_type( 'simple' ) ? 'simple' : 'variable';

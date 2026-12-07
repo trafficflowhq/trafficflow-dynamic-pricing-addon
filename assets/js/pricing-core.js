@@ -2,7 +2,7 @@
 	if ( typeof module === 'object' && module.exports ) {
 		module.exports = factory();
 	} else {
-		root.TfdpaPricing = factory();
+		root.TrafficFlowDynamicPricingAddon = factory();
 	}
 } )( typeof self !== 'undefined' ? self : this, function () {
 	/**
@@ -193,7 +193,7 @@
 	 * @param {number} basePrice        Base price before discount.
 	 * @param {number} trafficflowPrice Discounted price.
 	 * @param {Object} discountData     Shape of the trafficflow_discount_data global.
-	 * @param {Object} l10n             Shape of the tfdpaL10n global.
+	 * @param {Object} l10n             Shape of the trafficflowDynamicPricingAddonL10n global.
 	 * @param {string} currencySymbol   Currency symbol for fixed-amount savings.
 	 */
 	function calculateSavingsDisplay(

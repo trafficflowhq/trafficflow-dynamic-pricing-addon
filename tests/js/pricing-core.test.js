@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import TfdpaPricing from '../../assets/js/pricing-core.js';
+import TrafficFlowDynamicPricingAddon from '../../assets/js/pricing-core.js';
 import percentage from '../fixtures/pricing/percentage-discount.json';
 import fixedPrice from '../fixtures/pricing/fixed-price.json';
 import resellerMargin from '../fixtures/pricing/reseller-margin.json';
@@ -20,31 +20,39 @@ function singleDiscount( type, value, requiredRoles = [] ) {
 
 describe( 'calculateTrafficFlowPrice', () => {
 	describe( 'with a percentage discount', () => {
-		it.each( percentage.cases )( 'calculates $name', ( { base, value, expected } ) => {
-			const result = TfdpaPricing.calculateTrafficFlowPrice(
-				parseFloat( base ),
-				null,
-				singleDiscount( 'percentage', value ),
-				null,
-				1
-			);
+		it.each( percentage.cases )(
+			'calculates $name',
+			( { base, value, expected } ) => {
+				const result =
+					TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
+						parseFloat( base ),
+						null,
+						singleDiscount( 'percentage', value ),
+						null,
+						1
+					);
 
-			expect( result.toFixed( 2 ) ).toBe( expected );
-		} );
+				expect( result.toFixed( 2 ) ).toBe( expected );
+			}
+		);
 	} );
 
 	describe( 'with a fixed discount', () => {
-		it.each( fixedPrice.cases )( 'calculates $name', ( { base, value, expected } ) => {
-			const result = TfdpaPricing.calculateTrafficFlowPrice(
-				parseFloat( base ),
-				null,
-				singleDiscount( 'fixed', value ),
-				null,
-				1
-			);
+		it.each( fixedPrice.cases )(
+			'calculates $name',
+			( { base, value, expected } ) => {
+				const result =
+					TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
+						parseFloat( base ),
+						null,
+						singleDiscount( 'fixed', value ),
+						null,
+						1
+					);
 
-			expect( result.toFixed( 2 ) ).toBe( expected );
-		} );
+				expect( result.toFixed( 2 ) ).toBe( expected );
+			}
+		);
 	} );
 
 	describe( 'with a role-restricted discount', () => {
@@ -52,7 +60,13 @@ describe( 'calculateTrafficFlowPrice', () => {
 			const data = singleDiscount( 'percentage', '10', [ 'reseller' ] );
 
 			expect(
-				TfdpaPricing.calculateTrafficFlowPrice( 100, null, data, null, 1 )
+				TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
+					100,
+					null,
+					data,
+					null,
+					1
+				)
 			).toBeCloseTo( 100, 9 );
 		} );
 
@@ -61,7 +75,13 @@ describe( 'calculateTrafficFlowPrice', () => {
 			data.user_roles = [ 'reseller' ];
 
 			expect(
-				TfdpaPricing.calculateTrafficFlowPrice( 100, null, data, null, 1 )
+				TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
+					100,
+					null,
+					data,
+					null,
+					1
+				)
 			).toBeCloseTo( 90, 9 );
 		} );
 	} );
@@ -77,7 +97,13 @@ describe( 'calculateTrafficFlowPrice', () => {
 			};
 
 			expect(
-				TfdpaPricing.calculateTrafficFlowPrice( 100, null, data, rules, 6 )
+				TrafficFlowDynamicPricingAddon.calculateTrafficFlowPrice(
+					100,
+					null,
+					data,
+					rules,
+					6
+				)
 			).toBeCloseTo( 72, 9 );
 		} );
 	} );
@@ -88,18 +114,34 @@ describe( 'roundPrice', () => {
 		[ 'rounds a third of a cent down', 6.633, 6.63 ],
 		[ 'rounds two thirds of a cent up', 6.636, 6.64 ],
 		[ 'rounds an exact half cent up', 3.075, 3.08 ],
-		[ 'rounds a half cent up when float noise puts it just below', 29.145, 29.15 ],
-		[ 'ignores float noise just above a whole cent', 2.0900000000000003, 2.09 ],
-		[ 'ignores float noise just below a whole cent', 8.909999999999999, 8.91 ],
+		[
+			'rounds a half cent up when float noise puts it just below',
+			29.145,
+			29.15,
+		],
+		[
+			'ignores float noise just above a whole cent',
+			2.0900000000000003,
+			2.09,
+		],
+		[
+			'ignores float noise just below a whole cent',
+			8.909999999999999,
+			8.91,
+		],
 		[ 'keeps a whole-cent price', 90, 90 ],
 	] )( '%s', ( name, value, expected ) => {
-		expect( TfdpaPricing.roundPrice( value ) ).toBe( expected );
+		expect( TrafficFlowDynamicPricingAddon.roundPrice( value ) ).toBe(
+			expected
+		);
 	} );
 } );
 
 describe( 'normalizeChars', () => {
 	it.each( chars.cases )( 'normalizes $name', ( { input, expected } ) => {
-		expect( TfdpaPricing.normalizeChars( input ) ).toBe( expected );
+		expect( TrafficFlowDynamicPricingAddon.normalizeChars( input ) ).toBe(
+			expected
+		);
 	} );
 } );
 
@@ -108,7 +150,7 @@ describe( 'getPricingRulesForVariation', () => {
 		const rules = { 'Grüner-Tee Extrakt': { 1: { from: '1' } } };
 
 		expect(
-			TfdpaPricing.getPricingRulesForVariation(
+			TrafficFlowDynamicPricingAddon.getPricingRulesForVariation(
 				'gruener tee   extrakt',
 				rules
 			)
@@ -119,8 +161,13 @@ describe( 'getPricingRulesForVariation', () => {
 describe( 'computeMarginDisplay', () => {
 	it.each( resellerMargin.cases )(
 		'$name',
-		( { resellerTiers, endcustomerTiers, expectedUvp, expectedMaxMarginPct } ) => {
-			const result = TfdpaPricing.computeMarginDisplay(
+		( {
+			resellerTiers,
+			endcustomerTiers,
+			expectedUvp,
+			expectedMaxMarginPct,
+		} ) => {
+			const result = TrafficFlowDynamicPricingAddon.computeMarginDisplay(
 				resellerTiers,
 				endcustomerTiers
 			);
@@ -134,7 +181,7 @@ describe( 'computeMarginDisplay', () => {
 
 	it( 'returns null when there is no quantity-1 end-customer base', () => {
 		expect(
-			TfdpaPricing.computeMarginDisplay(
+			TrafficFlowDynamicPricingAddon.computeMarginDisplay(
 				[ { from: 1, to: null, base: 30.0 } ],
 				[ { from: 6, to: null, base: 40.0 } ]
 			)
@@ -143,7 +190,7 @@ describe( 'computeMarginDisplay', () => {
 
 	it( 'returns null when no reseller tier yields a positive margin', () => {
 		expect(
-			TfdpaPricing.computeMarginDisplay(
+			TrafficFlowDynamicPricingAddon.computeMarginDisplay(
 				[ { from: 1, to: null, base: 44.8 } ],
 				[ { from: 1, to: null, base: 44.8 } ]
 			)

@@ -12,21 +12,21 @@ wrapper.forEach( ( wrapper ) => {
 	newContainer.classList.add( 'role-based-discounts' );
 	newContainer.innerHTML = `
 		<div class="discount-type-controls section">
-			<label for="discount-type-set_${ uid }">${ tfdpaL10n.discountType }</label>
+			<label for="discount-type-set_${ uid }">${ trafficflowDynamicPricingAddonL10n.discountType }</label>
 			<select class="discount-type" id="discount-type-set_${ uid }" name="trafficflow_discount_type[set_${ uid }]">
-				<option value="none">${ tfdpaL10n.none }</option>
-				<option value="fixed">${ tfdpaL10n.fixed }</option>
-				<option value="percentage">${ tfdpaL10n.percentage }</option>
+				<option value="none">${ trafficflowDynamicPricingAddonL10n.none }</option>
+				<option value="fixed">${ trafficflowDynamicPricingAddonL10n.fixed }</option>
+				<option value="percentage">${ trafficflowDynamicPricingAddonL10n.percentage }</option>
 			</select>
 		</div>
 		<div class="discount-value-controls section">
-			<label for="discount-value-set_${ uid }">${ tfdpaL10n.discountValue }</label>
+			<label for="discount-value-set_${ uid }">${ trafficflowDynamicPricingAddonL10n.discountValue }</label>
 			<input type="text" id="discount-value-set_${ uid }" class="discount-value" name="trafficflow_discount_value[set_${ uid }]">
 		</div>
 		<div class="discount-date-controls section pricing-rule-date-fields">
-			<label for="discount-date-from-set_${ uid }">${ tfdpaL10n.discountDates }</label>
-			<input type="text" id="discount-date-from-set_${ uid }" class="short date_from discount-date-from" name="trafficflow_discount_date_from[set_${ uid }]" title="${ tfdpaL10n.discountDateHint }" placeholder="${ tfdpaL10n.datePlaceholderFrom }" maxlength="10" pattern="[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])">
-			<input type="text" id="discount-date-to-set_${ uid }" class="short date_to discount-date-to" name="trafficflow_discount_date_to[set_${ uid }]" title="${ tfdpaL10n.discountDateHint }" placeholder="${ tfdpaL10n.datePlaceholderTo }" maxlength="10" pattern="[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])">
+			<label for="discount-date-from-set_${ uid }">${ trafficflowDynamicPricingAddonL10n.discountDates }</label>
+			<input type="text" id="discount-date-from-set_${ uid }" class="short date_from discount-date-from" name="trafficflow_discount_date_from[set_${ uid }]" title="${ trafficflowDynamicPricingAddonL10n.discountDateHint }" placeholder="${ trafficflowDynamicPricingAddonL10n.datePlaceholderFrom }" maxlength="10" pattern="[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])">
+			<input type="text" id="discount-date-to-set_${ uid }" class="short date_to discount-date-to" name="trafficflow_discount_date_to[set_${ uid }]" title="${ trafficflowDynamicPricingAddonL10n.discountDateHint }" placeholder="${ trafficflowDynamicPricingAddonL10n.datePlaceholderTo }" maxlength="10" pattern="[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])">
 			<div class="clear"></div>
 		</div>
 	`;
@@ -41,7 +41,9 @@ wrapper.forEach( ( wrapper ) => {
 	);
 	const discountType = newContainer.querySelector( '.discount-type' );
 	const discountValue = newContainer.querySelector( '.discount-value' );
-	const discountDateFrom = newContainer.querySelector( '.discount-date-from' );
+	const discountDateFrom = newContainer.querySelector(
+		'.discount-date-from'
+	);
 	const discountDateTo = newContainer.querySelector( '.discount-date-to' );
 
 	// Helpers to work with WooCommerce localized numbers.
@@ -142,7 +144,8 @@ wrapper.forEach( ( wrapper ) => {
 			return null;
 		}
 
-		const amountInputs = rulesTable.querySelectorAll( '.float_rule_number' );
+		const amountInputs =
+			rulesTable.querySelectorAll( '.float_rule_number' );
 		let lowest = null;
 
 		amountInputs.forEach( ( input ) => {
@@ -168,13 +171,16 @@ wrapper.forEach( ( wrapper ) => {
 			discountValue.required = true;
 
 			if ( selectedValue === 'fixed' ) {
-				discountValue.placeholder = tfdpaL10n.enterFixedAmount;
+				discountValue.placeholder =
+					trafficflowDynamicPricingAddonL10n.enterFixedAmount;
 				discountValue.min = '0';
 				const lowestAmount = getLowestRuleAmount();
-				discountValue.max = lowestAmount !== null ? String( lowestAmount ) : '';
+				discountValue.max =
+					lowestAmount !== null ? String( lowestAmount ) : '';
 				discountValue.step = '0.01';
 			} else {
-				discountValue.placeholder = tfdpaL10n.enterPercentage;
+				discountValue.placeholder =
+					trafficflowDynamicPricingAddonL10n.enterPercentage;
 				discountValue.min = '0';
 				discountValue.max = '100';
 				discountValue.step = '0.01';
@@ -234,8 +240,14 @@ wrapper.forEach( ( wrapper ) => {
 
 		let value = parsed;
 
-		const min = this.min !== '' && ! Number.isNaN( parseFloat( this.min ) ) ? parseFloat( this.min ) : null;
-		const max = this.max !== '' && ! Number.isNaN( parseFloat( this.max ) )  ? parseFloat( this.max ) : null;
+		const min =
+			this.min !== '' && ! Number.isNaN( parseFloat( this.min ) )
+				? parseFloat( this.min )
+				: null;
+		const max =
+			this.max !== '' && ! Number.isNaN( parseFloat( this.max ) )
+				? parseFloat( this.max )
+				: null;
 
 		if ( max !== null && value > max ) {
 			value = max;
@@ -260,17 +272,22 @@ wrapper.forEach( ( wrapper ) => {
 			}
 
 			const lowestAmount = getLowestRuleAmount();
-			discountValue.max = lowestAmount !== null ? String( lowestAmount ) : '';
+			discountValue.max =
+				lowestAmount !== null ? String( lowestAmount ) : '';
 
 			discountValue.dispatchEvent( new Event( 'change' ) );
 		} );
 	}
 
 	if (
-		typeof window.tfdpaExistingDiscounts !== 'undefined' &&
-		window.tfdpaExistingDiscounts[ 'set_' + uid ]
+		typeof window.trafficflowDynamicPricingAddonExistingDiscounts !==
+			'undefined' &&
+		window.trafficflowDynamicPricingAddonExistingDiscounts[ 'set_' + uid ]
 	) {
-		const existingData = window.tfdpaExistingDiscounts[ 'set_' + uid ];
+		const existingData =
+			window.trafficflowDynamicPricingAddonExistingDiscounts[
+				'set_' + uid
+			];
 		discountType.value = existingData.discount_type;
 
 		if ( existingData.discount_value ) {

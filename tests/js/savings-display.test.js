@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import TfdpaPricing from '../../assets/js/pricing-core.js';
+import TrafficFlowDynamicPricingAddon from '../../assets/js/pricing-core.js';
 
 const l10n = { save: 'Save' };
 
@@ -22,7 +22,7 @@ function savingsDisplay(
 	discountData,
 	currencySymbol = 'CHF'
 ) {
-	return TfdpaPricing.calculateSavingsDisplay(
+	return TrafficFlowDynamicPricingAddon.calculateSavingsDisplay(
 		basePrice,
 		trafficflowPrice,
 		discountData,

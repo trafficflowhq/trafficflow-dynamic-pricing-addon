@@ -48,7 +48,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 
 		// Enqueue admin scripts.
 		wp_enqueue_script(
-			'tfdpa-admin-script',
+			'trafficflow-dynamic-pricing-addon-admin',
 			TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL . 'assets/js/admin.js',
 			array(),
 			filemtime( TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH . 'assets/js/admin.js' ),
@@ -57,8 +57,8 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 
 		// Localize script.
 		wp_localize_script(
-			'tfdpa-admin-script',
-			'tfdpaL10n',
+			'trafficflow-dynamic-pricing-addon-admin',
+			'trafficflowDynamicPricingAddonL10n',
 			array(
 				'discountType'        => function_exists( 'pll__' ) ? pll__( 'Discount Type:' ) : 'Discount Type:',
 				'none'                => function_exists( 'pll__' ) ? pll__( 'None' ) : 'None',
@@ -76,7 +76,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 
 		// Enqueue admin styles.
 		wp_enqueue_style(
-			'tfdpa-admin-style',
+			'trafficflow-dynamic-pricing-addon-admin',
 			TRAFFICFLOW_DYNAMIC_PRICING_ADDON_URL . 'assets/css/admin.css',
 			array(),
 			filemtime( TRAFFICFLOW_DYNAMIC_PRICING_ADDON_PATH . 'assets/css/admin.css' )
@@ -365,7 +365,7 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 		}
 
 		// Load discount meta from base language product so translations display the same values.
-		$base_lang      = function_exists( 'theme_default_language' ) ? theme_default_language() : 'de';
+		$base_lang      = (string) apply_filters( 'trafficflow_dynamic_pricing_addon_default_language', 'de' );
 		$load_from_id   = $this->tfdpa_get_base_lang_post_id( (int) $post->ID, $base_lang );
 		$meta_keys      = get_post_meta( $load_from_id );
 		$role_discounts = array();
@@ -384,8 +384,8 @@ class TrafficFlow_Dynamic_Pricing_Addon_Admin {
 		// Always output so admin.js can read it (empty object when no discounts).
 		$loaded = true;
 		wp_add_inline_script(
-			'tfdpa-admin-script',
-			'window.tfdpaExistingDiscounts = ' . wp_json_encode( $role_discounts ) . ';',
+			'trafficflow-dynamic-pricing-addon-admin',
+			'window.trafficflowDynamicPricingAddonExistingDiscounts = ' . wp_json_encode( $role_discounts ) . ';',
 			'before'
 		);
 	}
